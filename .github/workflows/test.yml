@@ -23,7 +23,7 @@ jobs:
 
       - name: Run ShellCheck
         # -x lets ShellCheck follow the sourced install.sh from version_test.sh.
-        run: shellcheck -x scripts/install.sh scripts/version_test.sh scripts/release_meta.sh scripts/release_meta_test.sh
+        run: shellcheck -x scripts/install.sh scripts/version_test.sh scripts/extract_test.sh scripts/release_meta.sh scripts/release_meta_test.sh
 
       - name: Run actionlint
         uses: raven-actions/actionlint@3d39aea434753780c3b3d4a1a31c854b4dbf49d7 # v2.2.0
@@ -33,6 +33,21 @@ jobs:
 
       - name: Test release tag normalization
         run: bash scripts/release_meta_test.sh
+
+  # Windows images without unzip extract through PowerShell, which cannot open
+  # Git Bash paths; this hides unzip to exercise that branch on every run.
+  extract-without-unzip:
+    name: Extract without unzip (windows-latest)
+    runs-on: windows-latest
+    timeout-minutes: 5
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+
+      - name: Extract a zip through PowerShell
+        shell: bash
+        run: bash scripts/extract_test.sh
 
   # Integration test that actually installs atago on every supported platform.
   install:
